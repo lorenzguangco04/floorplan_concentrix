@@ -19,7 +19,10 @@ async function request(path, options = {}) {
 }
 
 export const itemsApi = {
-  list: () => request(''),
+  list: (filters = {}) => {
+    const query = new URLSearchParams(filters).toString();
+    return request(query ? `?${query}` : '');
+  },
   create: (data) => request('', { method: 'POST', body: JSON.stringify(data) }),
   update: (id, data) => request(`/${encodeURIComponent(id)}`, {
     method: 'PUT',

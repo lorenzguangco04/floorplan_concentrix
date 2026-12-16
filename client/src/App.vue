@@ -1,173 +1,168 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
-import { itemsApi } from './api/items.js';
+import { onMounted, reactive, ref } from 'vue';
+import { login } from './api/auth.js';
+import FloorPlan from './components/FloorPlan.vue';
 
-const items = ref([]);
-const loading = ref(true);
-const saving = ref(false);
-const errorMessage = ref('');
-const editingId = ref(null);
-const form = reactive({ name: '', description: '' });
-const isEditing = computed(() => editingId.value !== null);
+const SESSION_KEY = 'floorplan-session';
+const screen = ref('login');
+const selectedSite = ref('');
+const selectedFloor = ref('');
+const user = ref(null);
+const loggingIn = ref(false);
+const loginError = ref('');
+const credentials = reactive({ username: '', password: '' });
 
-async function loadItems() {
-  loading.value = true;
-  errorMessage.value = '';
+const floors = [
+  { value: 'GR', label: 'GR', name: 'Ground Floor' },
+  { value: '2FL', label: '2FL', name: 'Second Floor' },
+  { value: '3FL', label: '3FL', name: 'Third Floor' },
+  { value: '4FL', label: '4FL', name: 'Fourth Floor' }
+];
+
+onMounted(() => {
   try {
-    items.value = await itemsApi.list();
-  } catch (error) {
-    errorMessage.value = error.message;
-  } finally {
-    loading.value = false;
-  }
-}
-
-function resetForm() {
-  form.name = '';
-  form.description = '';
-  editingId.value = null;
-}
-
-function editItem(item) {
-  editingId.value = item._id;
-  form.name = item.name;
-  form.description = item.description || '';
-  errorMessage.value = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-async function saveItem() {
-  saving.value = true;
-  errorMessage.value = '';
-  const payload = {
-    name: form.name.trim(),
-    description: form.description.trim()
-  };
-  try {
-    if (isEditing.value) {
-      await itemsApi.update(editingId.value, payload);
-    } else {
-      await itemsApi.create(payload);
+    const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY));
+    if (savedSession?.username) {
+      user.value = savedSession;
+      screen.value = 'site';
     }
-    resetForm();
-    await loadItems();
-  } catch (error) {
-    errorMessage.value = error.message;
-  } finally {
-    saving.value = false;
+  } catch {
+    localStorage.removeItem(SESSION_KEY);
   }
-}
+});
 
-async function deleteItem(item) {
-  if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) {
-    return;
-  }
-  errorMessage.value = '';
+async function submitLogin() {
+  loggingIn.value = true;
+  loginError.value = '';
   try {
-    await itemsApi.remove(item._id);
-    if (editingId.value === item._id) {
-      resetForm();
-    }
-    await loadItems();
+    user.value = await login(credentials.username, credentials.password);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(user.value));
+    credentials.password = '';
+    screen.value = 'site';
   } catch (error) {
-    errorMessage.value = error.message;
+    loginError.value = error.message;
+  } finally {
+    loggingIn.value = false;
   }
 }
 
-onMounted(loadItems);
+function selectSite(site) {
+  selectedSite.value = site;
+  selectedFloor.value = '';
+  screen.value = 'floor';
+}
+
+function selectFloor(floor) {
+  selectedFloor.value = floor;
+  screen.value = 'plan';
+}
+
+function logout() {
+  localStorage.removeItem(SESSION_KEY);
+  user.value = null;
+  selectedSite.value = '';
+  selectedFloor.value = '';
+  credentials.username = '';
+  credentials.password = '';
+  loginError.value = '';
+  screen.value = 'login';
+}
 </script>
 
 <template>
-  <main class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="Collection home">
-        <span class="brand-mark">C</span>
-        <span>Collection</span>
-      </a>
-      <span class="topbar-note">A simple place to keep things</span>
-    </header>
-
-    <section class="intro">
-      <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR WORKSPACE</p>
-      <h1>Keep good things<br /><span>in one place.</span></h1>
-      <p class="intro-copy">A clean little collection for the ideas, links, and things you want to remember.</p>
-    </section>
-
-    <section class="content-grid" aria-label="Collection manager">
-      <form class="editor-card" @submit.prevent="saveItem">
-        <div class="card-heading">
-          <div class="heading-icon">{{ isEditing ? '↗' : '+' }}</div>
+  <main class="app-shell">
+    <section v-if="screen === 'login'" class="login-page">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="brand-mark">FP</div>
           <div>
-            <p class="card-kicker">{{ isEditing ? 'MAKE IT YOURS' : 'ADD TO YOUR COLLECTION' }}</p>
-            <h2>{{ isEditing ? 'Edit an item' : 'Add something' }}</h2>
+            <p>CONVERGYS BAGUIO</p>
+            <h1>Floorplan Portal</h1>
           </div>
         </div>
-        <label for="item-name">Name</label>
-        <input
-          id="item-name"
-          v-model="form.name"
-          type="text"
-          maxlength="100"
-          placeholder="Give it a memorable name"
-          required
-        />
-        <label for="item-description">A little more</label>
-        <textarea
-          id="item-description"
-          v-model="form.description"
-          maxlength="500"
-          rows="4"
-          placeholder="Add a note or description (optional)"
-        ></textarea>
-        <div class="form-actions">
-          <button class="primary-button" type="submit" :disabled="saving">
-            {{ saving ? 'Saving…' : isEditing ? 'Save changes' : 'Add to collection' }}
-            <span aria-hidden="true">→</span>
+
+        <form class="login-form" @submit.prevent="submitLogin">
+          <label>
+            Username
+            <input v-model="credentials.username" type="text" autocomplete="username" required :disabled="loggingIn" />
+          </label>
+          <label>
+            Password
+            <input v-model="credentials.password" type="password" autocomplete="current-password" required :disabled="loggingIn" />
+          </label>
+          <p v-if="loginError" class="login-error" role="alert">{{ loginError }}</p>
+          <button class="primary-button" type="submit" :disabled="loggingIn">
+            {{ loggingIn ? 'Logging in…' : 'Login' }}
           </button>
-          <button v-if="isEditing" class="text-button" type="button" @click="resetForm">Cancel</button>
-        </div>
-      </form>
-
-      <section class="collection-section">
-        <div class="list-heading">
-          <div>
-            <p class="card-kicker">THE GOOD STUFF</p>
-            <h2>Your collection <span class="count">{{ items.length }}</span></h2>
-          </div>
-          <span class="list-decoration" aria-hidden="true">✳</span>
-        </div>
-
-        <p v-if="errorMessage" class="notice error-notice" role="alert">{{ errorMessage }}</p>
-
-        <div v-if="loading" class="empty-state">
-          <span class="loader" aria-hidden="true"></span>
-          <p>Gathering your collection…</p>
-        </div>
-        <div v-else-if="items.length === 0" class="empty-state">
-          <span class="empty-icon" aria-hidden="true">✳</span>
-          <h3>It starts with one.</h3>
-          <p>Add your first item and it’ll show up here.</p>
-        </div>
-        <ul v-else class="item-list">
-          <li v-for="(item, index) in items" :key="item._id" class="item-card">
-            <div class="item-number">{{ String(index + 1).padStart(2, '0') }}</div>
-            <div class="item-copy">
-              <h3>{{ item.name }}</h3>
-              <p v-if="item.description">{{ item.description }}</p>
-              <p v-else class="muted-copy">No description yet</p>
-            </div>
-            <div class="item-actions">
-              <button class="icon-button" type="button" :aria-label="`Edit ${item.name}`" @click="editItem(item)">↗</button>
-              <button class="icon-button delete-button" type="button" :aria-label="`Delete ${item.name}`" @click="deleteItem(item)">×</button>
-            </div>
-          </li>
-        </ul>
-      </section>
+        </form>
+      </div>
     </section>
 
-    <footer class="footer">
-      <span>Made for the things worth keeping.</span>
-      <span class="footer-sparkle">✳</span>
-    </footer>
+    <section v-else class="selection-page">
+      <header class="app-header">
+        <div class="header-brand">
+          <div class="brand-mark">FP</div>
+          <div>
+            <p>CONVERGYS BAGUIO</p>
+            <h1 v-if="screen === 'site'">Select a site</h1>
+            <h1 v-else-if="screen === 'floor'">Floor selection</h1>
+            <h1 v-else>{{ selectedSite }} – {{ selectedFloor }}</h1>
+          </div>
+        </div>
+        <button class="logout-button" type="button" @click="logout">Logout</button>
+      </header>
+
+      <template v-if="screen === 'site'">
+        <div class="choice-screen">
+          <div class="choice-heading">
+            <p class="eyebrow">LOCATION</p>
+            <h2>Choose a site</h2>
+          </div>
+          <div class="site-grid">
+            <button type="button" class="choice-card" @click="selectSite('Site 1')">
+              <span class="choice-number">01</span>
+              <strong>Site 1</strong>
+              <small>Select location</small>
+            </button>
+            <button type="button" class="choice-card" @click="selectSite('Site 2')">
+              <span class="choice-number">02</span>
+              <strong>Site 2</strong>
+              <small>Select location</small>
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <template v-else-if="screen === 'floor'">
+        <div class="choice-screen">
+          <div class="choice-heading floor-heading">
+            <div>
+              <p class="eyebrow">{{ selectedSite }}</p>
+              <h2>Select a floor</h2>
+            </div>
+            <button class="back-button" type="button" @click="screen = 'site'">← Back</button>
+          </div>
+          <div class="floor-grid">
+            <button v-for="floor in floors" :key="floor.value" type="button" class="floor-card" @click="selectFloor(floor.value)">
+              <strong>{{ floor.label }}</strong>
+              <small>{{ floor.name }}</small>
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <template v-else>
+        <div class="plan-header">
+          <div>
+            <p class="eyebrow">{{ selectedSite }}</p>
+            <h2>{{ selectedFloor }} Floorplan</h2>
+          </div>
+          <button class="back-button" type="button" @click="screen = 'floor'">← Back to floors</button>
+        </div>
+        <div class="plan-container">
+          <FloorPlan :floor="selectedFloor" :site="selectedSite" />
+        </div>
+      </template>
+    </section>
   </main>
 </template>

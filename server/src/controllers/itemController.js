@@ -2,7 +2,13 @@ import Item from '../models/Item.js';
 
 export async function listItems(req, res, next) {
   try {
-    const items = await Item.find().sort({ updatedAt: -1 });
+    const filter = {};
+    for (const field of ['site', 'floor', 'stationId']) {
+      if (req.query[field]) {
+        filter[field] = req.query[field];
+      }
+    }
+    const items = await Item.find(filter).sort({ updatedAt: -1 });
     return res.json(items);
   } catch (error) {
     return next(error);
@@ -25,7 +31,20 @@ export async function createItem(req, res, next) {
   try {
     const item = await Item.create({
       name: req.body.name,
-      description: req.body.description
+      description: req.body.description,
+      code: req.body.code,
+      room: req.body.room,
+      category: req.body.category,
+      status: req.body.status,
+      site: req.body.site,
+      floor: req.body.floor,
+      stationId: req.body.stationId,
+      model: req.body.model,
+      serial: req.body.serial,
+      assetTag: req.body.assetTag,
+      wallPort: req.body.wallPort,
+      switchPort: req.body.switchPort,
+      vlan: req.body.vlan
     });
     return res.status(201).json(item);
   } catch (error) {
@@ -39,7 +58,20 @@ export async function updateItem(req, res, next) {
       req.params.id,
       {
         name: req.body.name,
-        description: req.body.description
+        description: req.body.description,
+        code: req.body.code,
+        room: req.body.room,
+        category: req.body.category,
+        status: req.body.status,
+        site: req.body.site,
+        floor: req.body.floor,
+        stationId: req.body.stationId,
+        model: req.body.model,
+        serial: req.body.serial,
+        assetTag: req.body.assetTag,
+        wallPort: req.body.wallPort,
+        switchPort: req.body.switchPort,
+        vlan: req.body.vlan
       },
       { new: true, runValidators: true }
     );

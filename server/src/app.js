@@ -1,10 +1,14 @@
 import express from 'express';
+import authRoutes from './routes/authRoutes.js';
 import itemRoutes from './routes/itemRoutes.js';
+import ticketRoutes from './routes/ticketRoutes.js';
 
 const app = express();
 
 app.use(express.json({ limit: '10kb' }));
+app.use('/api/auth', authRoutes);
 app.use('/api/items', itemRoutes);
+app.use('/api/tickets', ticketRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: `Route not found: ${req.method} ${req.path}` });
@@ -25,7 +29,7 @@ app.use((error, req, res, next) => {
   }
 
   if (error.name === 'CastError') {
-    return res.status(400).json({ message: 'Invalid item ID.' });
+    return res.status(400).json({ message: 'Invalid record ID.' });
   }
 
   console.error(error);
