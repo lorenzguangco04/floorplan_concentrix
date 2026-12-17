@@ -21,6 +21,10 @@ const zones = [
   { value: 'core', label: 'Core, Stairs & MDF' }
 ];
 const technicians = ['Unassigned', 'Deskside Support', 'Network Support', 'Facilities'];
+const groupedRoomIds = ['1015', '1016', '1017', '1018', '1019', '1020'];
+const roomsWithoutHighlight = new Set([
+  '1021', '1024', '1011', '1010', '1012', '1025', '1026', '1027', '1032', '1002', 'MDF-1', 'MDF-2', 'LVSG/TX'
+]);
 const zoneColors = {
   production: '#0c2742',
   retail: '#182235',
@@ -56,7 +60,7 @@ const roomData = [
   { id: '1015', name: '1015', x: 954, y: 390, w: 62, h: 110, zone: 'meeting' },
   { id: '1016', name: '1016', x: 1016, y: 390, w: 62, h: 110, zone: 'meeting' },
   { id: '1017', name: '1017', x: 1078, y: 390, w: 62, h: 110, zone: 'meeting' },
-  { id: '1013', name: '1013', x: 1140, y: 390, w: 167, h: 189, zone: 'production' },
+  { id: '1013', name: '1013', x: 1140, y: 368, w: 222, h: 252, zone: 'production', path: 'M1140 368 H1285 V570 H1362 V620 H1140 Z' },
   { id: '1012', name: '1012', x: 1307, y: 579, w: 78, h: 99, zone: 'support' },
   { id: '1018', name: '1018', x: 954, y: 500, w: 62, h: 55, zone: 'meeting' },
   { id: '1019', name: '1019', x: 1016, y: 500, w: 62, h: 55, zone: 'meeting' },
@@ -241,13 +245,13 @@ const seatGroups = [
       { id: '1081', x: 1203.8, y: 520.1 },
       { id: '1082', x: 1145.9, y: 578.2 },
       { id: '1083', x: 1174.8, y: 578.2 },
-      { id: '1084', x: 1203.8, y: 578.2 }
+      { id: '1084', x: 1203.8, y: 578.2 },
+      { id: '1085', x: 1326.3, y: 577.6 }
     ]
   },
   {
     roomId: '1010',
     positions: [
-      { id: '1085', x: 1326.3, y: 577.6 },
       { id: '1086', x: 1260.8, y: 673.6 },
       { id: '1087', x: 1260.8, y: 695.3 },
       { id: '1088', x: 1260.8, y: 717.8 }
@@ -276,17 +280,16 @@ const stations = seatGroups.flatMap((group) => {
 const rooms = roomData.filter((room) => !room.hidden);
 const search = ref('');
 const zoneFilter = ref('all');
-const layer = reactive({ drawing: true, heatmap: true, labels: false, colors: true, stationIds: true });
+const layer = reactive({ floorplan: true, heatmap: true, labels: false, colors: true, stationIds: true });
 const legendExpanded = ref(true);
 const sidebarTab = ref('station');
 const activeView = ref('map');
 const selectedStationId = ref('');
 const selectedRoomId = ref('');
+const selectedRoomGroup = ref(false);
 const items = ref([]);
 const tickets = ref([]);
 const loading = ref(true);
-const pdfDrawing = ref('');
-const pdfDrawingError = ref('');
 const saving = ref(false);
 const errorMessage = ref('');
 const initialZoom = 1.25;
@@ -331,6 +334,11 @@ const tickets90 = computed(() => tickets.value.filter((ticket) =>
 ));
 const selectedStation = computed(() => stations.find((station) => station.id === selectedStationId.value) || null);
 const selectedRoom = computed(() => rooms.find((room) => room.id === selectedRoomId.value) || null);
+const groupedRoomStations = computed(() => stations.filter((station) => groupedRoomIds.includes(station.roomId)));
+const groupedRoomAssetCount = computed(() => groupedRoomIds.reduce(
+  (count, roomId) => count + stationAssetsForRoom(roomId).length,
+  0
+));
 const selectedStationAssets = computed(() => items.value.filter((item) => item.stationId === selectedStationId.value));
 const selectedStationTickets = computed(() => tickets.value
   .filter((ticket) => ticket.stationId === selectedStationId.value)
@@ -390,6 +398,7 @@ const visibleRooms = computed(() => rooms.filter((room) =>
   (zoneFilter.value === 'all' || room.zone === zoneFilter.value) &&
   (!roomSearch.value || `${room.id} ${room.name}`.toLowerCase().includes(roomSearch.value.trim().toLowerCase()))
 ));
+const outlineRemovalRooms = computed(() => rooms.filter(roomHighlightDisabled));
 const activeZoneName = computed(() => zones.find((zone) => zone.value === zoneFilter.value)?.label || 'All Floor Zones');
 const hottestStation = computed(() => topStations.value[0] || null);
 const mapTransform = computed(() => `translate(${pan.x} ${pan.y}) scale(${zoom.value})`);
@@ -418,6 +427,13 @@ function roomMatchesSearch(room) {
 
 function roomIsDimmed(room) {
   return (zoneFilter.value !== 'all' && room.zone !== zoneFilter.value) || !roomMatchesSearch(room);
+}
+
+function roomHighlightDisabled(room) {
+  return roomsWithoutHighlight.has(room.id) ||
+    room.zone === 'retail' ||
+    room.zone === 'restroom' ||
+    /corridor|hallway/i.test(room.name);
 }
 
 function stationIsDimmed(station) {
@@ -450,6 +466,7 @@ async function loadData() {
 function selectStation(station) {
   selectedStationId.value = station.id;
   selectedRoomId.value = '';
+  selectedRoomGroup.value = false;
   sidebarTab.value = 'station';
   activeView.value = 'map';
   tooltip.visible = false;
@@ -457,6 +474,16 @@ function selectStation(station) {
 
 function selectRoom(room) {
   selectedRoomId.value = room.id;
+  selectedRoomGroup.value = false;
+  selectedStationId.value = '';
+  sidebarTab.value = 'rooms';
+  activeView.value = 'map';
+  tooltip.visible = false;
+}
+
+function selectRoomGroup() {
+  selectedRoomId.value = '';
+  selectedRoomGroup.value = true;
   selectedStationId.value = '';
   sidebarTab.value = 'rooms';
   activeView.value = 'map';
@@ -483,65 +510,6 @@ function drawingX(value) {
 
 function drawingY(value) {
   return value * 0.692 + 31.5;
-}
-
-async function loadPlanDrawing() {
-  let pageCanvas;
-  let cropCanvas;
-  try {
-    const [{ getDocument, GlobalWorkerOptions }, { default: workerUrl }] = await Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs?url')
-    ]);
-    GlobalWorkerOptions.workerSrc = workerUrl;
-    const pdf = await getDocument({
-      url: '/floorplans/site1-ground-floor.pdf',
-      wasmUrl: '/pdfjs/wasm/'
-    }).promise;
-    const page = await pdf.getPage(1);
-    const scale = 2;
-    const viewport = page.getViewport({ scale });
-    pageCanvas = document.createElement('canvas');
-    pageCanvas.width = Math.ceil(viewport.width);
-    pageCanvas.height = Math.ceil(viewport.height);
-    const pageContext = pageCanvas.getContext('2d');
-    if (!pageContext) {
-      throw new Error('Canvas rendering is unavailable.');
-    }
-    await page.render({ canvasContext: pageContext, viewport }).promise;
-
-    const crop = { x: 30, y: 10, width: 950, height: 650 };
-    cropCanvas = document.createElement('canvas');
-    cropCanvas.width = crop.width * scale;
-    cropCanvas.height = crop.height * scale;
-    const cropContext = cropCanvas.getContext('2d');
-    if (!cropContext) {
-      throw new Error('Canvas cropping is unavailable.');
-    }
-    cropContext.drawImage(
-      pageCanvas,
-      crop.x * scale,
-      crop.y * scale,
-      crop.width * scale,
-      crop.height * scale,
-      0,
-      0,
-      cropCanvas.width,
-      cropCanvas.height
-    );
-    pdfDrawing.value = cropCanvas.toDataURL('image/png');
-  } catch (error) {
-    pdfDrawingError.value = `Unable to render the A1.7 source drawing: ${error.message}`;
-  } finally {
-    if (pageCanvas) {
-      pageCanvas.width = 0;
-      pageCanvas.height = 0;
-    }
-    if (cropCanvas) {
-      cropCanvas.width = 0;
-      cropCanvas.height = 0;
-    }
-  }
 }
 
 function openTicketModal(station = selectedStation.value) {
@@ -765,7 +733,6 @@ function stationAssetsForRoom(roomId) {
 
 onMounted(() => {
   loadData();
-  loadPlanDrawing();
 });
 </script>
 
@@ -779,7 +746,7 @@ onMounted(() => {
             <h2>CONVERGYS BAGUIO — GROUND FLOOR IT ASSET &amp; TICKET PLAN</h2>
             <span class="live-pill"><i></i> CMDB LIVE</span>
           </div>
-          <p>SITE 1 · GF NUMBERING PLAN · ORIGINAL A1.7 DRAWING</p>
+          <p>SITE 1 · GROUND FLOOR · VECTOR ROOM PLAN</p>
         </div>
       </div>
 
@@ -807,7 +774,7 @@ onMounted(() => {
         <div class="layer-toolbar">
           <span class="toolbar-caption">LAYERS</span>
           <label><input v-model="layer.heatmap" type="checkbox" /><span>Heatmap</span></label>
-          <label><input v-model="layer.drawing" type="checkbox" /><span>Source PDF</span></label>
+          <label><input v-model="layer.floorplan" type="checkbox" /><span>Vector Plan</span></label>
           <label><input v-model="layer.labels" type="checkbox" /><span>Room Labels</span></label>
           <label><input v-model="layer.colors" type="checkbox" /><span>Zone Colors</span></label>
           <label><input v-model="layer.stationIds" type="checkbox" /><span>Station IDs</span></label>
@@ -832,26 +799,75 @@ onMounted(() => {
         >
           <rect width="950" height="650" fill="#f8faf8" />
           <g :transform="mapTransform">
-            <image v-if="layer.drawing && pdfDrawing" class="pdf-drawing-underlay" :href="pdfDrawing" x="0" y="0" width="950" height="650" />
+            <image
+              v-if="layer.floorplan"
+              class="vector-floorplan"
+              href="/floorplans/site1-ground-floor-vector.svg"
+              x="0"
+              y="0"
+              width="950"
+              height="650"
+              aria-hidden="true"
+            />
             <g transform="translate(66.65 31.5) scale(0.63 0.692)">
+              <g aria-hidden="true">
+                <rect
+                  v-for="room in outlineRemovalRooms"
+                  :key="`outline-erase-${room.id}`"
+                  class="room-outline-eraser"
+                  :x="room.x"
+                  :y="room.y"
+                  :width="room.w"
+                  :height="room.h"
+                />
+              </g>
               <g
                 v-for="room in rooms"
                 :key="room.id"
                 class="room-zone"
-                :class="{ selected: selectedRoomId === room.id, dimmed: roomIsDimmed(room), highlighted: normalizedSearch && roomMatchesSearch(room) }"
-                :style="{ '--zone-fill': roomFill(room), '--zone-opacity': layer.colors ? 0.2 : 0.04 }"
+                :class="{ selected: selectedRoomId === room.id, dimmed: roomIsDimmed(room), highlighted: normalizedSearch && roomMatchesSearch(room), grouped: groupedRoomIds.includes(room.id), 'no-highlight': roomHighlightDisabled(room) }"
+                :style="{ '--zone-fill': roomFill(room), '--zone-opacity': layer.colors ? 0.1 : 0.025 }"
                 data-map-hit
                 role="button"
                 tabindex="0"
-                @click.stop="selectRoom(room)"
-                @keydown.enter.stop="selectRoom(room)"
+                @click.stop="groupedRoomIds.includes(room.id) ? selectRoomGroup() : selectRoom(room)"
+                @keydown.enter.stop="groupedRoomIds.includes(room.id) ? selectRoomGroup() : selectRoom(room)"
               >
                 <title>{{ room.name }} · {{ zoneLabel(room.zone) }}</title>
-                <rect :x="room.x" :y="room.y" :width="room.w" :height="room.h" />
+                <path
+                  v-if="room.path"
+                  :d="room.path"
+                  :style="roomHighlightDisabled(room) ? { fill: 'transparent', fillOpacity: 0, stroke: 'none', pointerEvents: 'all' } : null"
+                />
+                <rect
+                  v-else
+                  :x="room.x"
+                  :y="room.y"
+                  :width="room.w"
+                  :height="room.h"
+                  :style="roomHighlightDisabled(room) ? { fill: 'transparent', fillOpacity: 0, stroke: 'none', pointerEvents: 'all' } : null"
+                />
                 <text v-if="layer.labels" :x="room.x + room.w / 2" :y="room.y + room.h / 2" text-anchor="middle">
                   {{ room.mapLabel || room.name }}
                 </text>
               </g>
+              <rect
+                class="room-group-outline"
+                :class="{ selected: selectedRoomGroup }"
+                x="954"
+                y="390"
+                width="186"
+                height="165"
+                fill="transparent"
+                pointer-events="all"
+                data-map-hit
+                role="button"
+                tabindex="0"
+                aria-label="Rooms 1015 through 1020"
+                @click.stop="selectRoomGroup"
+                @keydown.enter.stop="selectRoomGroup"
+                @keydown.space.prevent.stop="selectRoomGroup"
+              />
 
               <g
                 v-for="station in stations"
@@ -888,7 +904,6 @@ onMounted(() => {
           </g>
         </svg>
 
-        <p v-if="pdfDrawingError" class="inline-error drawing-error" role="alert">{{ pdfDrawingError }}</p>
         <div v-if="tooltip.visible" class="map-tooltip" :style="{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }">{{ tooltip.text }}</div>
 
         <div class="zoom-controls">
@@ -900,7 +915,7 @@ onMounted(() => {
 
         <div class="map-legend">
           <button type="button" @click="legendExpanded = !legendExpanded">
-            <span>Blueprint &amp; Ticket Heatmap</span><b>{{ legendExpanded ? '−' : '+' }}</b>
+            <span>Floorplan &amp; Ticket Heatmap</span><b>{{ legendExpanded ? '−' : '+' }}</b>
           </button>
           <div v-if="legendExpanded" class="legend-content">
             <p v-if="layer.heatmap">90-day ticket frequency</p>
@@ -928,10 +943,10 @@ onMounted(() => {
           <div>
             <span>{{ activeView === 'analytics' ? 'SITE 1 · GROUND FLOOR ANALYTICS' : sidebarTab === 'rooms' ? 'ROOM DIRECTORY & DETAILS' : 'IT ASSET & REPAIR INSPECTOR' }}</span>
             <h3 v-if="activeView === 'analytics'">Ticket Analytics (90d)</h3>
-            <h3 v-else-if="sidebarTab === 'rooms'">{{ selectedRoom?.name || 'Rooms & Zones' }}</h3>
+            <h3 v-else-if="sidebarTab === 'rooms'">{{ selectedRoomGroup ? 'Rooms 1015–1020' : selectedRoom?.name || 'Rooms & Zones' }}</h3>
             <h3 v-else>{{ selectedStation?.stationCode || 'Select a workstation or room' }}</h3>
           </div>
-          <b class="inspector-badge">{{ activeView === 'analytics' ? `${totalTickets} TICKETS` : sidebarTab === 'rooms' ? (selectedRoom?.zone ? zoneLabel(selectedRoom.zone) : `${rooms.length} ZONES`) : (selectedStation ? `SEAT ${selectedStation.id}` : `${stations.length} SEATS`) }}</b>
+          <b class="inspector-badge">{{ activeView === 'analytics' ? `${totalTickets} TICKETS` : sidebarTab === 'rooms' ? (selectedRoomGroup ? zoneLabel('meeting') : selectedRoom?.zone ? zoneLabel(selectedRoom.zone) : `${rooms.length} ZONES`) : (selectedStation ? `SEAT ${selectedStation.id}` : `${stations.length} SEATS`) }}</b>
         </div>
 
         <div class="inspector-body">
@@ -977,7 +992,21 @@ onMounted(() => {
             <label class="directory-search">
               <span>⌕</span><input v-model="roomSearch" type="search" placeholder="Search room number or name" />
             </label>
-            <div v-if="selectedRoom" class="inspector-card room-detail">
+            <div v-if="selectedRoomGroup" class="inspector-card room-detail">
+              <div class="detail-grid">
+                <div><span>ROOM / ZONE CODE</span><b>1015–1020</b></div>
+                <div><span>STRUCTURAL GRID</span><b>6–7 / A–E</b></div>
+                <div><span>STATIONS</span><b>{{ groupedRoomStations.length }}</b></div>
+                <div><span>REGISTERED ASSETS</span><b>{{ groupedRoomAssetCount }}</b></div>
+              </div>
+              <p>{{ zoneLabel('meeting') }} area from Site 1 ground-floor drawing A1.7.</p>
+              <h4>Stations in this group</h4>
+              <button v-for="station in groupedRoomStations" :key="station.id" class="directory-row" type="button" @click="selectStation(station)">
+                <strong>{{ station.stationCode }} · Room {{ station.roomId }}</strong><span>{{ stationTicketCount(station.id) }} tickets</span>
+              </button>
+              <button class="secondary-button full-button" type="button" @click="selectedRoomGroup = false">← Back to room directory</button>
+            </div>
+            <div v-else-if="selectedRoom" class="inspector-card room-detail">
               <div class="detail-grid">
                 <div><span>ROOM / ZONE CODE</span><b>{{ selectedRoom.id }}</b></div>
                 <div><span>STRUCTURAL GRID</span><b>{{ selectedRoom.x < 510 ? '1–3' : selectedRoom.x < 1050 ? '3–6' : '6–7' }} / {{ selectedRoom.y < 410 ? 'A–B' : selectedRoom.y < 760 ? 'C–E' : 'F–G' }}</b></div>
@@ -1192,13 +1221,27 @@ onMounted(() => {
 .map-kpis span:nth-child(3) b { color:#be123c; }
 .ground-svg { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
 .ground-svg:active { cursor:grabbing; }
-.pdf-drawing-underlay { opacity:1; pointer-events:none; }
+.vector-floorplan { pointer-events:none; }
 .room-zone { cursor:pointer; outline:none; transition:opacity .15s; }
-.room-zone rect { fill:var(--zone-fill); fill-opacity:var(--zone-opacity,.2); stroke:#64748b; stroke-width:1.5; vector-effect:non-scaling-stroke; transition:fill .15s,stroke .15s; }
+.room-zone rect,.room-zone path { fill:var(--zone-fill); fill-opacity:var(--zone-opacity,.2); stroke:#64748b; stroke-width:1.5; vector-effect:non-scaling-stroke; transition:fill .15s,stroke .15s; }
 .room-zone text { fill:#334155; font:600 9px 'DM Mono',monospace; pointer-events:none; }
-.room-zone:hover rect,.room-zone:focus rect { stroke:#38bdf8; stroke-width:3; }
-.room-zone.selected rect { stroke:#0284c7; stroke-width:3.5; fill:#bae6fd; fill-opacity:.5; }
-.room-zone.highlighted rect { stroke:#fb923c; stroke-width:3; }
+.room-zone.grouped rect { fill-opacity:0; stroke:none; }
+.room-zone.grouped text { display:none; }
+.room-group-outline { fill:transparent; stroke:#64748b; stroke-width:1.5; vector-effect:non-scaling-stroke; pointer-events:all; cursor:pointer; transition:fill .15s,stroke .15s; }
+.room-group-outline:hover,
+.room-group-outline:focus,
+.room-group-outline.selected { fill:#bae6fd; fill-opacity:.5; stroke:#0284c7; stroke-width:3.5; }
+.room-zone:hover rect,.room-zone:hover path,
+.room-zone:focus rect,.room-zone:focus path { stroke:#38bdf8; stroke-width:3; }
+.room-zone.selected rect,.room-zone.selected path { stroke:#0284c7; stroke-width:3.5; fill:#bae6fd; fill-opacity:.5; }
+.room-zone.highlighted rect,.room-zone.highlighted path { stroke:#fb923c; stroke-width:3; }
+.room-zone.grouped:hover rect,
+.room-zone.grouped:focus rect { fill:#bae6fd; fill-opacity:.5; stroke:#38bdf8; stroke-width:3; }
+.room-zone.grouped.selected rect { fill:#bae6fd; fill-opacity:.5; stroke:#0284c7; stroke-width:3.5; }
+.room-zone.grouped.highlighted rect { fill:#bae6fd; fill-opacity:.5; stroke:#fb923c; stroke-width:3; }
+.room-zone.no-highlight { pointer-events:all; }
+.room-zone.no-highlight rect,.room-zone.no-highlight path { fill-opacity:0; stroke:none; }
+.room-outline-eraser { fill:none; stroke:#fff; stroke-width:8; pointer-events:none; }
 .room-zone.dimmed,.station-unit.dimmed { opacity:.18; }
 .station-unit { cursor:pointer; transition:opacity .15s,filter .15s; }
 .station-unit rect { fill:#064e3b; stroke:#10b981; stroke-width:1.5; vector-effect:non-scaling-stroke; }
@@ -1208,7 +1251,6 @@ onMounted(() => {
 .station-unit.chronic rect { animation:pulse 1.5s ease-in-out infinite; }
 .ticket-dot { fill:#fb7185; stroke:#7f1d1d; stroke-width:1; }
 .map-tooltip { position:absolute; z-index:4; max-width:240px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; background:#fffffff2; color:#1e293b; pointer-events:none; font:9px 'DM Mono',monospace; box-shadow:0 5px 16px #33415522; }
-.drawing-error { position:absolute; z-index:4; top:8px; left:12px; max-width:min(420px,calc(100% - 24px)); }
 .zoom-controls { position:absolute; z-index:2; left:12px; bottom:12px; display:flex; align-items:center; gap:4px; padding:5px; border:1px solid #cbd5e1; border-radius:9px; background:#fffffff0; box-shadow:0 5px 16px #33415522; }
 .zoom-controls button { min-width:28px; height:27px; border:0; border-radius:5px; background:#e2e8f0; color:#334155; font-weight:800; }
 .zoom-controls span { min-width:43px; text-align:center; color:#334155; font:9px 'DM Mono',monospace; }
