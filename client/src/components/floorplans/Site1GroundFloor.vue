@@ -87,24 +87,192 @@ const roomData = [
 ];
 
 const seatGroups = [
+  { roomId: '1015', positions: [{ id: '1015', x: 961.7, y: 415.9 }] },
+  { roomId: '1016', positions: [{ id: '1016', x: 1007.5, y: 415.9 }] },
+  { roomId: '1017', positions: [{ id: '1017', x: 1052, y: 415.9 }] },
+  { roomId: '1018', positions: [{ id: '1018', x: 961.7, y: 507.1 }] },
+  { roomId: '1019', positions: [{ id: '1019', x: 1006.3, y: 507.1 }] },
+  { roomId: '1020', positions: [{ id: '1020', x: 1051.4, y: 507.1 }] },
   { roomId: '1000', labels: ['1033', '1034'], x: 185, y: 760, columns: 2 },
-  { roomId: '1029', labels: ['1035', '1036', '1037', '1038'], x: 470, y: 704, columns: 2 },
-  { roomId: '1028', labels: ['1039'], x: 590, y: 708, columns: 1 },
-  { roomId: '1026', labels: ['1040'], x: 780, y: 638, columns: 1 },
-  { roomId: '1023', labels: Array.from({ length: 20 }, (_, i) => String(1041 + i)), x: 770, y: 500, columns: 5 },
-  { roomId: '1024', labels: ['1061', '1062', '1063'], x: 965, y: 635, columns: 3 },
-  { roomId: '1014', labels: ['1064', '1065', '1066'], x: 990, y: 354, columns: 3 },
-  { roomId: '1013', labels: Array.from({ length: 18 }, (_, i) => String(1067 + i)), x: 1150, y: 420, columns: 5 },
-  { roomId: '1010', labels: ['1085', '1086', '1087', '1088'], x: 1280, y: 610, columns: 2 }
+  {
+    roomId: '1029',
+    positions: [
+      { id: '1038', x: 473, y: 672.9 },
+      { id: '1037', x: 500.3, y: 672.9 },
+      { id: '1036', x: 473, y: 737.1 },
+      { id: '1035', x: 499.6, y: 737.1 }
+    ]
+  },
+  { roomId: '1028', positions: [{ id: '1039', x: 641.3, y: 738.8 }] },
+  { roomId: '1026', positions: [{ id: '1040', x: 815.9, y: 677.4 }] },
+  { roomId: '1022', positions: [{ id: '1022', x: 805.9, y: 438.8 }] },
+  {
+    roomId: '1031',
+    width: 12,
+    height: 12,
+    positions: [
+      { id: 'A', x: 636.7, y: 466.1 },
+      { id: 'B', x: 620.2, y: 514 },
+      { id: 'C', x: 600.5, y: 514 },
+      { id: 'D', x: 585.9, y: 514 },
+      { id: 'E', x: 564.3, y: 514 },
+      { id: 'F', x: 533.2, y: 514 },
+      { id: 'G', x: 518.5, y: 514 },
+      { id: 'H', x: 498.2, y: 514 },
+      { id: 'I', x: 484.9, y: 514 },
+      { id: 'J', x: 464.6, y: 514 },
+      { id: 'K', x: 481.7, y: 480.5 },
+      { id: 'L', x: 481.7, y: 461.4 },
+      { id: 'M', x: 463.9, y: 430.8 },
+      { id: 'N', x: 484.9, y: 430.8 },
+      { id: 'O', x: 498.2, y: 430.8 },
+      { id: 'P', x: 518.5, y: 430.8 },
+      { id: 'Q', x: 532.5, y: 430.8 },
+      { id: 'R', x: 552.8, y: 430.8 },
+      { id: 'S', x: 568.1, y: 430.8 },
+      { id: 'T', x: 587.1, y: 430.8 },
+      { id: 'U', x: 601.7, y: 430.8 },
+      { id: 'V', x: 620.2, y: 430.8 },
+      { id: 'W', x: 636.7, y: 430.8 }
+    ]
+  },
+  {
+    roomId: '1030',
+    width: 12,
+    height: 12,
+    positions: [
+      { id: '1030-A', label: 'A', x: 638.3, y: 601.4 },
+      { id: '1030-B', label: 'B', x: 656.3, y: 642.5 },
+      { id: '1030-C', label: 'C', x: 634.6, y: 642.5 },
+      { id: '1030-D', label: 'D', x: 614.2, y: 642.5 },
+      { id: '1030-E', label: 'E', x: 600, y: 642.5 },
+      { id: '1030-F', label: 'F', x: 579.6, y: 642.5 },
+      { id: '1030-G', label: 'G', x: 564.7, y: 642.5 },
+      { id: '1030-H', label: 'H', x: 532.6, y: 642.5 },
+      { id: '1030-I', label: 'I', x: 518.3, y: 642.5 },
+      { id: '1030-J', label: 'J', x: 499.2, y: 642.5 },
+      { id: '1030-K', label: 'K', x: 483.7, y: 642.5 },
+      { id: '1030-L', label: 'L', x: 463.9, y: 642.5 },
+      { id: '1030-M', label: 'M', x: 481.2, y: 610.4 },
+      { id: '1030-N', label: 'N', x: 481.2, y: 592.4 },
+      { id: '1030-O', label: 'O', x: 463.9, y: 561.4 },
+      { id: '1030-P', label: 'P', x: 484.3, y: 561.4 },
+      { id: '1030-Q', label: 'Q', x: 498.5, y: 561.4 },
+      { id: '1030-R', label: 'R', x: 517.7, y: 561.4 },
+      { id: '1030-S', label: 'S', x: 531.9, y: 561.4 },
+      { id: '1030-T', label: 'T', x: 565.3, y: 561.4 },
+      { id: '1030-U', label: 'U', x: 584.5, y: 561.4 },
+      { id: '1030-V', label: 'V', x: 599.4, y: 561.4 },
+      { id: '1030-W', label: 'W', x: 620.4, y: 561.4 }
+    ]
+  },
+  {
+    roomId: '1023',
+    // Positions follow the printed number boxes, not the seat-group grid.
+    positions: [
+      { id: '1060', x: 748.6, y: 481.2 },
+      { id: '1059', x: 775.4, y: 481.2 },
+      { id: '1058', x: 802.2, y: 481.2 },
+      { id: '1057', x: 829, y: 481.2 },
+      { id: '1056', x: 855.8, y: 481.2 },
+      { id: '1055', x: 774.5, y: 540.5 },
+      { id: '1054', x: 802.2, y: 540.5 },
+      { id: '1053', x: 829.9, y: 540.5 },
+      { id: '1052', x: 857.6, y: 540.5 },
+      { id: '1051', x: 747.7, y: 554.3 },
+      { id: '1050', x: 774.5, y: 554.3 },
+      { id: '1049', x: 802.2, y: 554.3 },
+      { id: '1048', x: 829.9, y: 554.3 },
+      { id: '1047', x: 857.6, y: 554.3 },
+      { id: '1045', x: 746.8, y: 607.1 },
+      { id: '1044', x: 774.5, y: 607.1 },
+      { id: '1043', x: 802.2, y: 607.1 },
+      { id: '1042', x: 829.9, y: 607.1 },
+      { id: '1041', x: 857.6, y: 607.1 },
+      { id: '1046', x: 923.5, y: 556.7 }
+    ]
+  },
+  {
+    roomId: '1024',
+    positions: [
+      { id: '1063', x: 1003.9, y: 688.3 },
+      { id: '1062', x: 1068.6, y: 688.3 },
+      { id: '1061', x: 1050.9, y: 728.8 }
+    ]
+  },
+  {
+    roomId: '1014',
+    positions: [
+      { id: 'TV', x: 974, y: 349.7 },
+      { id: '1065', x: 1010.5, y: 349.7 },
+      { id: '1064', x: 1047.1, y: 349.7 }
+    ]
+  },
+  {
+    roomId: '1014',
+    width: 12,
+    height: 12,
+    fontSize: 5,
+    positions: [
+      { id: 'STATION-RECRUITMENT-1', label: 'SR1', x: 1126, y: 235 },
+      { id: 'STATION-RECRUITMENT-2', label: 'SR2', x: 1126, y: 250 },
+      { id: 'STATION-RECRUITMENT-3', label: 'SR3', x: 1126, y: 265 },
+      { id: 'STATION-RECRUITMENT-4', label: 'SR4', x: 1126, y: 280 }
+    ]
+  },
+  {
+    roomId: '1013',
+    // The source drawing uses staggered rows for these workstation labels.
+    positions: [
+      { id: '1067', x: 1145.9, y: 371.4 },
+      { id: '1068', x: 1174.8, y: 371.4 },
+      { id: '1069', x: 1203.8, y: 371.4 },
+      { id: '1070', x: 1145.9, y: 426.4 },
+      { id: '1071', x: 1174.8, y: 426.4 },
+      { id: '1072', x: 1203.8, y: 426.4 },
+      { id: '1073', x: 1145.9, y: 441.9 },
+      { id: '1074', x: 1174.8, y: 441.9 },
+      { id: '1075', x: 1203.8, y: 441.9 },
+      { id: '1076', x: 1145.9, y: 504.6 },
+      { id: '1077', x: 1174.8, y: 504.6 },
+      { id: '1078', x: 1203.8, y: 504.6 },
+      { id: '1079', x: 1145.9, y: 520.1 },
+      { id: '1080', x: 1174.8, y: 520.1 },
+      { id: '1081', x: 1203.8, y: 520.1 },
+      { id: '1082', x: 1145.9, y: 578.2 },
+      { id: '1083', x: 1174.8, y: 578.2 },
+      { id: '1084', x: 1203.8, y: 578.2 }
+    ]
+  },
+  {
+    roomId: '1010',
+    positions: [
+      { id: '1085', x: 1326.3, y: 577.6 },
+      { id: '1086', x: 1260.8, y: 673.6 },
+      { id: '1087', x: 1260.8, y: 695.3 },
+      { id: '1088', x: 1260.8, y: 717.8 }
+    ]
+  }
 ];
 
-const stations = seatGroups.flatMap((group) => group.labels.map((id, index) => ({
-  id,
-  stationCode: `STN-${id}`,
-  roomId: group.roomId,
-  x: group.x + (index % group.columns) * 34,
-  y: group.y + Math.floor(index / group.columns) * 25
-})));
+const stations = seatGroups.flatMap((group) => {
+  const positions = group.positions || group.labels.map((id, index) => ({
+    id,
+    x: group.x + (index % group.columns) * 34,
+    y: group.y + Math.floor(index / group.columns) * 25
+  }));
+  return positions.map(({ id, x, y, label }) => ({
+    id,
+    label: label || id,
+    stationCode: `STN-${id}`,
+    roomId: group.roomId,
+    x,
+    y,
+    width: group.width || 28,
+    height: group.height || 17,
+    fontSize: group.fontSize || 7
+  }));
+});
 const rooms = roomData.filter((room) => !room.hidden);
 const search = ref('');
 const zoneFilter = ref('all');
@@ -121,8 +289,10 @@ const pdfDrawing = ref('');
 const pdfDrawingError = ref('');
 const saving = ref(false);
 const errorMessage = ref('');
-const zoom = ref(1);
-const pan = reactive({ x: 0, y: 0 });
+const initialZoom = 1.25;
+const initialPan = { x: 475 * (1 - initialZoom), y: 325 * (1 - initialZoom) };
+const zoom = ref(initialZoom);
+const pan = reactive({ ...initialPan });
 const svgElement = ref(null);
 const pointerStart = ref(null);
 const tooltip = reactive({ visible: false, text: '', x: 0, y: 0 });
@@ -296,8 +466,8 @@ function selectRoom(room) {
 function focusStation(station) {
   selectStation(station);
   zoom.value = Math.max(zoom.value, 1.65);
-  pan.x = 440 - (drawingX(station.x + 14) * zoom.value);
-  pan.y = 310 - (drawingY(station.y + 8.5) * zoom.value);
+  pan.x = 440 - (drawingX(station.x + station.width / 2) * zoom.value);
+  pan.y = 310 - (drawingY(station.y + station.height / 2) * zoom.value);
 }
 
 function focusRoom(room) {
@@ -660,7 +830,7 @@ onMounted(() => {
           @pointercancel="endPan"
           @wheel.prevent="zoomAt($event, $event.deltaY < 0 ? 1.12 : 0.89)"
         >
-          <rect width="950" height="650" fill="#080d1a" />
+          <rect width="950" height="650" fill="#f8faf8" />
           <g :transform="mapTransform">
             <image v-if="layer.drawing && pdfDrawing" class="pdf-drawing-underlay" :href="pdfDrawing" x="0" y="0" width="950" height="650" />
             <g transform="translate(66.65 31.5) scale(0.63 0.692)">
@@ -706,13 +876,13 @@ onMounted(() => {
                 <rect
                   :x="station.x"
                   :y="station.y"
-                  width="28"
-                  height="17"
+                  :width="station.width"
+                  :height="station.height"
                   rx="2"
                   :style="layer.heatmap ? { fill: stationStatusColor(station.id).color, stroke: stationStatusColor(station.id).stroke } : {}"
                 />
-                <text v-if="layer.stationIds" :x="station.x + 14" :y="station.y + 11.5" text-anchor="middle">{{ station.id }}</text>
-                <circle v-if="stationTicketCount(station.id) > 0" :cx="station.x + 25" :cy="station.y + 2" r="3" class="ticket-dot" />
+                <text v-if="layer.stationIds" :x="station.x + station.width / 2" :y="station.y + station.height * 0.68" text-anchor="middle" :style="{ fontSize: `${station.fontSize}px` }">{{ station.label }}</text>
+                <circle v-if="stationTicketCount(station.id) > 0" :cx="station.x + station.width - 3" :cy="station.y + 2" r="3" class="ticket-dot" />
               </g>
             </g>
           </g>
@@ -984,7 +1154,7 @@ onMounted(() => {
   overflow: hidden;
   border: 1px solid #263247;
   border-radius: 9px;
-  background: #080d1a;
+  background: #f4f6f3;
   color: #e2e8f0;
   font: 12px 'Manrope', sans-serif;
 }
@@ -1011,23 +1181,23 @@ onMounted(() => {
 .log-ticket-button { padding:0 10px; border:0; background:#0ea5e9; color:#06111c; font-weight:800; }
 
 .gf-workspace { display:grid; grid-template-columns:minmax(0,1fr) 355px; flex:1; min-height:0; }
-.map-viewport { position:relative; min-width:0; min-height:0; overflow:hidden; background-color:#080d1a; background-image:linear-gradient(to right,#1e293b55 1px,transparent 1px),linear-gradient(to bottom,#1e293b55 1px,transparent 1px),radial-gradient(#1e293b 1px,transparent 1px); background-size:24px 24px,24px 24px,96px 96px; }
-.layer-toolbar { position:absolute; z-index:2; top:10px; left:10px; right:10px; flex-wrap:wrap; gap:8px 11px; padding:8px 10px; border:1px solid #334155cc; border-radius:10px; background:#0f172ade; box-shadow:0 8px 24px #020617aa; }
-.toolbar-caption { padding-right:8px; border-right:1px solid #475569; color:#94a3b8; font:700 8px 'DM Mono',monospace; letter-spacing:.1em; }
-.layer-toolbar label { display:flex; align-items:center; gap:4px; color:#cbd5e1; cursor:pointer; font-size:9px; white-space:nowrap; }
+.map-viewport { position:relative; min-width:0; min-height:0; overflow:hidden; background-color:#f1f4ef; background-image:linear-gradient(to right,#cbd5e155 1px,transparent 1px),linear-gradient(to bottom,#cbd5e155 1px,transparent 1px),radial-gradient(#cbd5e1 1px,transparent 1px); background-size:24px 24px,24px 24px,96px 96px; }
+.layer-toolbar { position:absolute; z-index:2; top:10px; left:10px; right:10px; flex-wrap:wrap; gap:8px 11px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:10px; background:#fffffff0; box-shadow:0 8px 24px #33415522; }
+.toolbar-caption { padding-right:8px; border-right:1px solid #cbd5e1; color:#64748b; font:700 8px 'DM Mono',monospace; letter-spacing:.1em; }
+.layer-toolbar label { display:flex; align-items:center; gap:4px; color:#334155; cursor:pointer; font-size:9px; white-space:nowrap; }
 .layer-toolbar input { accent-color:#0ea5e9; }
-.map-kpis { gap:8px; margin-left:auto; color:#94a3b8; font:8px 'DM Mono',monospace; }
-.map-kpis b { color:#38bdf8; }
-.map-kpis span:nth-child(2) b { color:#fbbf24; }
-.map-kpis span:nth-child(3) b { color:#fb7185; }
+.map-kpis { gap:8px; margin-left:auto; color:#64748b; font:8px 'DM Mono',monospace; }
+.map-kpis b { color:#0284c7; }
+.map-kpis span:nth-child(2) b { color:#b45309; }
+.map-kpis span:nth-child(3) b { color:#be123c; }
 .ground-svg { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
 .ground-svg:active { cursor:grabbing; }
-.pdf-drawing-underlay { opacity:.95; filter:invert(1) hue-rotate(180deg) brightness(1.2) contrast(1.4); pointer-events:none; }
+.pdf-drawing-underlay { opacity:1; pointer-events:none; }
 .room-zone { cursor:pointer; outline:none; transition:opacity .15s; }
 .room-zone rect { fill:var(--zone-fill); fill-opacity:var(--zone-opacity,.2); stroke:#64748b; stroke-width:1.5; vector-effect:non-scaling-stroke; transition:fill .15s,stroke .15s; }
-.room-zone text { fill:#e2e8f0; font:600 9px 'DM Mono',monospace; pointer-events:none; }
+.room-zone text { fill:#334155; font:600 9px 'DM Mono',monospace; pointer-events:none; }
 .room-zone:hover rect,.room-zone:focus rect { stroke:#38bdf8; stroke-width:3; }
-.room-zone.selected rect { stroke:#38bdf8; stroke-width:3.5; fill:#075985; fill-opacity:.45; }
+.room-zone.selected rect { stroke:#0284c7; stroke-width:3.5; fill:#bae6fd; fill-opacity:.5; }
 .room-zone.highlighted rect { stroke:#fb923c; stroke-width:3; }
 .room-zone.dimmed,.station-unit.dimmed { opacity:.18; }
 .station-unit { cursor:pointer; transition:opacity .15s,filter .15s; }
@@ -1037,18 +1207,18 @@ onMounted(() => {
 .station-unit.search-match rect { stroke:#fb923c; stroke-width:3; }
 .station-unit.chronic rect { animation:pulse 1.5s ease-in-out infinite; }
 .ticket-dot { fill:#fb7185; stroke:#7f1d1d; stroke-width:1; }
-.map-tooltip { position:absolute; z-index:4; max-width:240px; padding:7px 9px; border:1px solid #475569; border-radius:7px; background:#020617ee; color:#e2e8f0; pointer-events:none; font:9px 'DM Mono',monospace; }
+.map-tooltip { position:absolute; z-index:4; max-width:240px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:7px; background:#fffffff2; color:#1e293b; pointer-events:none; font:9px 'DM Mono',monospace; box-shadow:0 5px 16px #33415522; }
 .drawing-error { position:absolute; z-index:4; top:8px; left:12px; max-width:min(420px,calc(100% - 24px)); }
-.zoom-controls { position:absolute; z-index:2; left:12px; bottom:12px; display:flex; align-items:center; gap:4px; padding:5px; border:1px solid #334155; border-radius:9px; background:#0f172ae8; box-shadow:0 5px 16px #02061788; }
-.zoom-controls button { min-width:28px; height:27px; border:0; border-radius:5px; background:#1e293b; color:#e2e8f0; font-weight:800; }
-.zoom-controls span { min-width:43px; text-align:center; font:9px 'DM Mono',monospace; }
+.zoom-controls { position:absolute; z-index:2; left:12px; bottom:12px; display:flex; align-items:center; gap:4px; padding:5px; border:1px solid #cbd5e1; border-radius:9px; background:#fffffff0; box-shadow:0 5px 16px #33415522; }
+.zoom-controls button { min-width:28px; height:27px; border:0; border-radius:5px; background:#e2e8f0; color:#334155; font-weight:800; }
+.zoom-controls span { min-width:43px; text-align:center; color:#334155; font:9px 'DM Mono',monospace; }
 .zoom-controls .fit-button { padding:0 9px; background:#0369a1; font:700 9px 'Manrope',sans-serif; }
-.map-legend { position:absolute; z-index:2; right:12px; bottom:12px; width:min(250px,40%); overflow:hidden; border:1px solid #334155; border-radius:9px; background:#0f172ae8; box-shadow:0 5px 16px #02061788; }
-.map-legend>button { width:100%; display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:0; border-bottom:1px solid #334155; background:#1e293b; color:#e2e8f0; text-align:left; font-size:9px; font-weight:700; }
-.map-legend>button b { color:#94a3b8; }
+.map-legend { position:absolute; z-index:2; right:12px; bottom:12px; width:min(250px,40%); overflow:hidden; border:1px solid #cbd5e1; border-radius:9px; background:#fffffff0; box-shadow:0 5px 16px #33415522; }
+.map-legend>button { width:100%; display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border:0; border-bottom:1px solid #cbd5e1; background:#f1f5f9; color:#334155; text-align:left; font-size:9px; font-weight:700; }
+.map-legend>button b { color:#64748b; }
 .legend-content { padding:8px 10px; }
-.legend-content p { margin:0 0 6px; color:#94a3b8; font:700 8px 'DM Mono',monospace; text-transform:uppercase; }
-.legend-items { display:grid; grid-template-columns:1fr 1fr; gap:5px 7px; margin-bottom:9px; color:#cbd5e1; font-size:8px; }
+.legend-content p { margin:0 0 6px; color:#64748b; font:700 8px 'DM Mono',monospace; text-transform:uppercase; }
+.legend-items { display:grid; grid-template-columns:1fr 1fr; gap:5px 7px; margin-bottom:9px; color:#334155; font-size:8px; }
 .legend-items:last-child { margin-bottom:0; }
 .legend-items span { display:flex; align-items:center; gap:5px; }
 .legend-items i { width:9px; height:9px; flex:0 0 auto; border:1px solid #64748b; border-radius:2px; }
